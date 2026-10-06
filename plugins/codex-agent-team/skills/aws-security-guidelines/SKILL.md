@@ -17,6 +17,22 @@ Use these service-specific security requirements for AWS work. Apply them when c
 - Pair this skill with AWS Core/Data Analytics plugin skills for service-specific implementation guidance. Verify current AWS facts with `aws-mcp` and use the AWS IaC MCP server for CloudFormation/CDK validation when applicable.
 - Convert any durable security notes from this skill into repo-local `.codex/specs/<slug>/` artifacts when a spec workflow is in play.
 
+## Source And Account Evidence Are Different Subjects
+
+An IaC scan, lint, plan or source exposure gate measures the repository; live
+list/get/describe evidence measures the account. Neither establishes the other.
+Date deployed security observations and name account/region/resource and tested
+principal. A required control without a check that fails when it is removed is
+authored, not regression-gated. Unavailable live checks stay explicitly open.
+
+Verify reachability and authorization separately: 401/403 means an endpoint
+answered and denied access, not that the endpoint is private. A CDN route alone
+does not establish an origin-access boundary. For Lambda Function URLs inspect
+URL authentication and the applicable invoke permission conditions independently,
+using current official AWS guidance for all required permissions and remediation
+order. Test permitted and denied callers through the application identity path;
+administrator-only success proves neither least privilege nor isolation.
+
 ## Data Security Implementation Order
 
 Implement data security controls in phased priority order.
@@ -43,7 +59,12 @@ Implement data security controls in phased priority order.
    - Configure with `aws s3api put-public-access-block --bucket <name> --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true`.
    - Verify with `aws s3api get-public-access-block`.
 
-### Phase 2: Required For Review PASS
+### Phase 2: Applicable Delivery And Acceptance Requirements
+
+Keep access logging and classification controls as required by the accepted
+security contract. Their absence is rated by actual impact and evidence; the
+independent PASS/FAIL threshold is owned by `team-review-cycle` and the reviewer.
+A Warning alone does not force FAIL or erase an unmet delivery requirement.
 
 4. Access logging:
    - Configure with `aws s3api put-bucket-logging --bucket <name> --bucket-logging-status file://logging.json`.

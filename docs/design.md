@@ -2,7 +2,7 @@
 
 This repository packages a reusable Codex team workflow without copying personal Codex runtime state.
 
-The project config defaults the main thread to `openai.gpt-5.6-sol` at `xhigh`
+The project config defaults the main thread to `openai.gpt-6.1-sol` at `medium`
 while intentionally omitting private provider, credential, profile, region, and
 trust settings.
 
@@ -13,7 +13,8 @@ User request
   -> main Codex thread or fullstack-agent
   -> .codex/specs/<slug>/ artifacts
   -> coding/devops/sa agents for scoped, file-disjoint work
-  -> review-agent pool for PASS/FAIL review
+  -> review-lite-agent or review-agent for scope PASS/FAIL
+  -> final integrated review-e2e.md after required group PASS
   -> main thread consolidation
 ```
 
@@ -33,11 +34,12 @@ User request
 
 | Agent | Model | Reasoning Effort | Primary Responsibility |
 | --- | --- | --- | --- |
-| `fullstack-agent` | `openai.gpt-5.6-sol` | `high` | Spawned lead for specs, work splitting, delegation, and review consolidation |
-| `coding-agent` | `openai.gpt-5.6-terra` | `high` | Scoped production code, tests, refactors, and fixes |
-| `devops-agent` | `openai.gpt-5.6-terra` | `xhigh` | CI/CD, containers, infrastructure, environment wiring, and runbooks |
-| `review-agent` | `openai.gpt-5.6-sol` | `xhigh` | Independent PASS/FAIL review for bugs, regressions, security, and missing verification |
-| `sa-agent` | `openai.gpt-5.6-sol` | `medium` | Architecture, reliability, cost, and operational design guidance |
+| `fullstack-agent` | `openai.gpt-6-astra` | `medium` | Spawned lead for specs, delegation and consolidation |
+| `coding-agent` | `openai.gpt-6.1-sol` | `high` | Scoped production code, tests and fixes |
+| `devops-agent` | `openai.gpt-6.1-sol` | `high` | CI/CD, containers, infrastructure and runbooks |
+| `review-agent` | `openai.gpt-6-astra` | `high` | Independent standard-risk PASS/FAIL review |
+| `review-lite-agent` | `openai.gpt-6.1-sol` | `medium` | Mechanical/docs-only and narrow low-risk fix review |
+| `sa-agent` | `openai.gpt-6.1-sol` | `medium` | Architecture, reliability, cost and security guidance |
 
 ## Parallel Pool Model
 
@@ -47,7 +49,7 @@ The team supports multiple same-role instances when a wave has enough independen
 | --- | ---: | --- | --- |
 | `coding-agent` | 6 | `coding-1` ... `coding-6` | Each instance owns one implementation slice and must not edit outside it. |
 | `devops-agent` | 2 | `devops-1`, `devops-2` | Each instance owns one delivery, CI/CD, infra, environment, or runbook slice. |
-| `review-agent` | 4 | `review-1` ... `review-4`, or scope names | Analysts own disjoint slices; one synthesizer alone owns `review.md` and the verdict. |
+| `review-agent` / `review-lite-agent` | 4 combined | `review-1` ... `review-4`, or scope names | Standard analysts own disjoint slices; lite operates alone. One synthesizer owns the scope file and verdict. |
 | `sa-agent` | 1 | `sa-1` or a scope name | Architecture advice is intentionally not pooled by default. |
 
 The repo config uses `max_threads = 14` and `max_depth = 2`. The thread limit supports a spawned lead plus the maximum intended first-level role pool. The depth limit allows nested delegation, but the agent prompts instruct spawned agents not to spawn their own agents unless the user explicitly asks for recursive delegation.
@@ -65,7 +67,35 @@ session, or review file, and renaming or artificially splitting the group does
 not create a new budget. Independent groups may continue after one group is
 blocked, although a required blocked group prevents objective completion. The
 earlier disposable smoke project was removed; adopters must validate the
-current GPT-5.6 model availability and pool behavior in their own sandbox.
+current model availability and pool behavior in their own sandbox.
+
+Lite review inherits the project reviewer first, with user-home fallback only
+when no project definition exists. Missing/unreadable selected definitions stop
+review. Higher-risk hunks need standard coverage, retaining the same scope's
+counter. Analysts use original append-only scratch findings; only the named
+synthesizer owns the scope verdict. Critical/Severe/High or failing executed tests
+produce FAIL; required unexecuted gates remain open independently of PASS.
+
+After required groups PASS, integrated seams and final gates use review-e2e.md
+with a separate non-resetting three-cycle budget. It never supplies a fourth
+cycle to an exhausted group. Testing Standards in team-spec-workflow define
+applicable T1–T4 coverage, bounded fixtures, producer/consumer and denial checks,
+app identity, UI evidence and exact-subject evidence reuse.
+
+## Public Source Mapping
+
+The six published agents mirror their maintained definitions; global guidance
+mirrors the maintained user team. The
+maintained plugin supplies five team skills and three commands; this public
+bundle also packages referenced personal AWS-security, git-workflow,
+optimize-my-codex and concurrent-cached-fetch skills. Spec templates publish
+under docs/specs/templates. Version: 0.1.1+codex.20261005.
+
+Private provider settings, account access, personal default.rules, generated
+cache and task/session state are excluded. Public license/keywords/prompts,
+repo marketplace/MCP integration, portable hook wiring and the extra pip-install
+approval rule remain. Hook implementations match the maintained source. These
+packaging differences preserve portability and existing public safeguards.
 
 ## Design Decisions
 

@@ -1,6 +1,6 @@
 # Review: <slug>
 
-> Authored by the `review-agent` synthesizer. The lead does not author PASS/FAIL verdicts. Analysts return findings to the synthesizer and write no review file. Every section carries the durable task group identifier and that group's independent cycle count.
+> Authored by the assigned `review-agent` or `review-lite-agent` synthesizer. The lead does not author PASS/FAIL verdicts. Under parallel review, one synthesizer owns this file and analysts return findings to the synthesizer. Every section carries the durable task group identifier and that group's independent cycle count.
 
 ## Task Group <group-id> - Cycle N - YYYY-MM-DD
 
@@ -46,13 +46,17 @@ Reason: <one-line if FAIL>
 
 ---
 
-Cycle focus: Cycle 1 is full review. Cycle 2 verifies fixes and regressions. Cycle 3 is terminal final verification for this task group.
+Cycle focus: Cycle 1 is full review. Cycle 2 verifies fixes and regressions. Cycle 3 is terminal for this task group.
 
-Each task group gets at most three cycles. A cycle is consumed when that
-group's synthesizer is spawned, including targeted re-reviews, replacement
-reviewers, and interrupted retries. Do not reset the group for a new
-implementation/fix wave, reviewer, session, or file, and do not rename or split
-it to evade exhaustion. After a group cycle 3 non-PASS result, stop that
-group's automatic fix/review work, preserve its evidence, close agents no
-longer needed for it, and report the group BLOCKED. Other independent groups
-may continue. Never spawn cycle 4 for a group automatically.
+Each task group has its own maximum three-cycle budget. The counter does not
+reset for that group's implementation/fix waves, reviewer replacements,
+interrupted retries, review-file changes, or resumed sessions. Renaming or
+artificially splitting an exhausted group does not create a new budget.
+
+
+For integrated scope use `review-e2e.md` and its own three-cycle counter, after
+all required groups PASS. It is not another cycle for a blocked group.
+Name tier and subject identity, cite inherited evidence, and account for every
+analyst filing id with final rating/reason. Only Critical/Severe/High findings
+or failing executed tests FAIL; other findings remain recorded. A required
+unexecuted acceptance/live gate remains open even when independent review PASSes.

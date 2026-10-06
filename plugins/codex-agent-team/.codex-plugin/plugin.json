@@ -1,6 +1,6 @@
 {
   "name": "codex-agent-team",
-  "version": "0.1.0",
+  "version": "0.1.1+codex.20261005",
   "description": "Hybrid Codex team workflow with lead/member agents, spec-driven skills, review-cycle guidance, and local prompt shortcuts.",
   "author": {
     "name": "Rubab Khan"
@@ -19,7 +19,7 @@
   "interface": {
     "displayName": "Codex Agent Team",
     "shortDescription": "Spec-driven hybrid Codex team workflow",
-    "longDescription": "A Codex workflow bundle with GPT-5.6-oriented team skills, prompt shortcuts, and bounded review loops that pairs with the repo's role-specific custom agents.",
+    "longDescription": "A Codex workflow bundle with current team skills, prompt shortcuts, evidence-based review tiers, and bounded review loops that pairs with the repo's six custom agents.",
     "developerName": "Rubab Khan",
     "category": "Developer Tools",
     "capabilities": [

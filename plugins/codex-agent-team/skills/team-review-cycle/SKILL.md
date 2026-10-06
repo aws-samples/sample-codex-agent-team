@@ -37,8 +37,10 @@ gap; do not infer it from an old summary.
 
 Synthesizer:
 
-- Exactly one `review-agent`, normally `review-1`.
-- Sole author of `review.md`.
+- Exactly one synthesizer: `review-agent` for standard risk, or
+  `review-lite-agent` alone for the mechanical fast path.
+- Sole author of the scope file: `review.md` for groups, `review-e2e.md` for
+  the final integrated scope.
 - Reviews an assigned slice plus whole-wave cross-slice consistency.
 - Waits for all requested analyst results or records missing evidence.
 - Deduplicates and attributes analyst findings.
@@ -49,13 +51,43 @@ Analyst:
 
 - Optional `review-2` through `review-4`.
 - Reviews one file-disjoint slice.
-- Writes no files and never edits `review.md`.
+- Writes only the assigned unique append-only scratch filing outside the spec
+  tree; never edits the authoritative review file.
 - Returns structured findings to the named synthesizer.
 - Gives an advisory slice result only.
 - Identifies assumptions/interfaces requiring cross-slice confirmation.
 
 Small cohesive changes use one synthesizer with no analysts. Parallel analysts
 are useful only when there are independently reviewable slices.
+
+## Tier And Evidence Routing
+
+Use the current `review-agent.toml` Review Tiers and Reuse Verified Evidence
+sections. Standard is the default. Mechanical/docs-only or narrow low-risk
+cycle-2/3 scopes can use review-lite-agent alone: diff-shape proof, relevant
+check once or exact-subject evidence citation, sample plus every non-mechanical
+file. Escalate non-mechanical hunks to standard depth and tell the lead.
+No extra analysts or mutation campaigns on the fast path.
+
+Read the Testing Standards reference in team-spec-workflow for tier coverage,
+clean-checkout subject identity, fixture controls and UI verification.
+Inherit valid exact-tree/environment evidence rather than repeating whole suites;
+re-run concretely doubted, changed-subject, missing or skipped checks.
+
+## Disk-First Findings
+
+The handoff assigns each analyst a unique scratch path containing
+run/scope/cycle/instance. Filings are self-contained, append-only, outside the
+spec tree, and carry explicit finding ids and measured/deduced/inherited
+subjects. Return the pointer and id inventory. After final amendment compare
+the preserved prefix once; no shared writer or second authoritative copy.
+
+The synthesizer reads the original filings and returns a pre-write id inventory
+to the coordinator. A message acknowledgment or paraphrase is not receipt.
+Missing pointer: inspect the assigned path and agent state first. Wait for all
+requested filings or an explicit coordinator ruling on missing coverage; record
+the assurance gap. Carry every analyst item into the authoritative record,
+including duplicate/downgraded ids, final severity and reason.
 
 ## Analyst Format
 
@@ -80,8 +112,9 @@ the coordinator creates the fix wave after synthesis.
 
 ## Synthesizer Review File
 
-Append one section per cycle to `.codex/specs/<slug>/review.md`. Preserve prior
-cycles.
+Append one section per cycle to `.codex/specs/<slug>/review.md` for a group,
+or `review-e2e.md` for the integrated scope. Name the stable scope identifier
+and preserve prior cycles.
 
 ```markdown
 ## Cycle N - YYYY-MM-DD
@@ -254,6 +287,15 @@ pass. Low, Medium, Warning, and Suggestion findings do not block PASS. Missing
 or inadequate verification, missing analyst evidence, open live validation, and
 interface deviations must be reported at their evidence-supported severity but
 do not independently force FAIL.
+
+## End-to-End Scope
+
+Only after every required group PASSes, review integration seams/shared files,
+unreviewed post-PASS changes, T4 outcomes, final-tree CI parity and open required
+live gates. Cite still-valid group/T3 properties instead of re-measuring them.
+Use `review-e2e.md` and a separate three-cycle counter. All counting, fix-wave
+and terminal-stop rules below apply to each scope independently. An end-to-end
+scope cannot bypass a blocked group or act as its fourth cycle.
 
 ## Per-Task-Group Cycle Budget
 

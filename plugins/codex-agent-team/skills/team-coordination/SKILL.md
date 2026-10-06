@@ -43,7 +43,7 @@ Do not assume an implicit shared task store or mechanically enforced claiming.
 | --- | ---: | --- | --- |
 | `coding-agent` | 6 | `coding-1` through `coding-6` | Product code, tests, refactors, bounded fixes |
 | `devops-agent` | 2 | `devops-1`, `devops-2` | IaC, CI/CD, containers, environment, runbooks |
-| `review-agent` | 4 | `review-1` through `review-4` | One synthesizer plus optional analysts |
+| `review-agent` / `review-lite-agent` | 4 combined | `review-1` through `review-4` | One synthesizer plus optional analysts; lite works alone |
 | `sa-agent` | 1 | `sa-1` | AWS architecture, security, reliability, performance, cost |
 
 Every worker has a globally unique instance name within the run. Never launch
@@ -197,22 +197,39 @@ Never cross a held safety gate because its owner became quiet.
 
 ## Review Coordination
 
-For a cohesive scope, use one `review-agent` as synthesizer. For independent
+For a cohesive standard-risk scope, use one `review-agent` as synthesizer;
+for mechanical/docs-only or narrow low-risk verification use `review-lite-agent`
+alone. Read `team-review-cycle` for risk tiers and evidence reuse. For independent
 slices:
 
 - `review-1` is synthesizer and sole author of `review.md`
 - `review-2` through `review-4` are analysts
-- analysts write no review file
+- analysts write unique append-only scratch filings outside the spec tree and
+  return path/finding-id inventories; the synthesizer reads original filings
 - the synthesizer waits for every requested analyst or records missing evidence
 - the synthesizer checks cross-slice contracts and emits one verdict
 
-Count every synthesizer spawn for the whole team run. Initial review, targeted
-re-review, replacement, and interrupted retry share one non-resetting maximum
-of three cycles.
+Count every synthesizer spawn for the named stable scope: each task group has
+its own non-resetting maximum of three cycles, and the final integrated scope
+has a separate three-cycle budget in `review-e2e.md`. Initial review, targeted
+re-review, replacement and interrupted retry consume that scope's counter.
+Never mix budgets, rename/split an exhausted group or use end-to-end as a fourth
+group cycle. Record scope/cycle before dispatch.
 
-Only cycle 1 or 2 FAIL may produce a scoped fix wave. Cycle 3 is terminal. On
-cycle 3 non-PASS, stop fixes/reviews, close active agents, preserve evidence,
-and report blocked. Never spawn cycle 4.
+Only cycle 1 or 2 FAIL may produce a scoped fix wave. Cycle 3 is terminal for that scope. On
+cycle 3 non-PASS, stop its fixes/reviews, close agents no longer needed for it,
+preserve evidence and report blocked. Other independent groups may continue. Never spawn cycle 4 automatically; only explicit user authorization recorded in
+`decisions.md` can permit an additional cycle.
+
+Before idling, advance any unblocked downstream work: review once the complete
+subject is ready, T4 once the integrated target is authorized, and documentation
+once its gate passes. Do not abandon a ready step because a prior worker is
+done. Wait for all named workers in a wave before consolidation.
+
+For multi-group delivery, dispatch final integrated review only after every
+required group PASSes. Scope it to seams, post-PASS changes, T4 and final CI/live
+gates; cite valid group evidence. Reconcile analyst filing ids from disk rather
+than message acknowledgments before a synthesizer writes.
 
 ## Steering, Stop, And Close
 

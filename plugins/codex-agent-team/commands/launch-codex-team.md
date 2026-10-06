@@ -15,3 +15,10 @@ cycles 1 and 2 may create fix waves, and cycle 3 is terminal for that group.
 Do not reset a group by renaming or splitting it; independent groups may
 continue while a blocked group awaits user disposition.
 Report degraded capability before any single-threaded fallback.
+
+Name review risk in handoffs: `review-lite-agent` alone for mechanical/docs-only
+or narrow low-risk verification; `review-agent` for standard scopes. Use
+disk-first analyst filings and reuse valid exact-subject test evidence.
+Plan relevant T1–T4 checks in `test-plan.md`, preserve `test-evidence.md`, and
+review final integration seams in `review-e2e.md` only after all groups PASS.
+That scope has its own three-cycle budget and cannot bypass a blocked group.

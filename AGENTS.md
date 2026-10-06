@@ -147,3 +147,29 @@
 - If a run may have left billable resources, stop feature work, establish
   resource state with read-only checks, preserve state locks and evidence, and
   obtain explicit teardown authorization.
+
+
+## Review Evidence And Integration
+
+- Select review depth by risk: `review-lite-agent` alone for mechanical,
+  docs-only or narrow low-risk fix verification; `review-agent` for security,
+  data, resource-changing IaC, delivery/CI or new logic. Both share the named
+  scope's cycle budget and sole-synthesizer authority.
+- Analyst evidence goes first to a unique append-only scratch filing outside
+  the spec tree. Return pointers and stable finding ids; the synthesizer reads
+  original filings and reconciles its inventory before writing. A message
+  acknowledgment does not prove receipt. Preserve missing coverage explicitly.
+- Reuse valid clean-checkout evidence for the exact reviewed tree/environment
+  by citation; re-run concretely doubted, missing/skipped or changed-subject
+  checks. Label evidence measured, deduced or inherited.
+- After all required groups PASS, review integrated seams, post-PASS changes,
+  T4 results and final-tree CI/live gates in `review-e2e.md`. That scope has its
+  own non-resetting three-cycle budget with the same terminal stop rules.
+  It cannot bypass an exhausted group or transfer cycle budget.
+- Critical/Severe/High findings or failing executed tests produce FAIL;
+  Medium/Low/Warning/Suggestion alone do not. Independent PASS does not close
+  an unexecuted required acceptance or live-validation gate.
+- Use the Testing Standards reference in `team-spec-workflow` for applicable
+  T1–T4 checks, producer/consumer contracts, denied calls, fixture resource
+  limits, UI verification and exact-subject evidence. Keep operational depth
+  and decision history in markdown/spec artifacts, not source comments.

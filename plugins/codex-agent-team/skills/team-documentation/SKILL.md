@@ -24,7 +24,7 @@ or operational contracts.
 - `sa-agent`: architecture review, Well-Architected findings, cost/risk
   assumptions, and architecture handoffs
 - lead: top-level README and cross-task reconciliation after review PASS
-- review synthesizer: sole owner of `review.md`
+- review synthesizer: sole owner of its scope's `review.md` or `review-e2e.md`
 - `sa-agent`: owner of `sa-review.md`
 
 Assign one writer for each shared documentation file. Concurrent agents must
@@ -197,6 +197,19 @@ Migration/rollback path and trigger to reconsider.
 ```
 
 Link superseding ADRs instead of rewriting historical decisions.
+
+## Source Versus Spec Boundary
+
+Keep source documentation interface-level: public behavior, inputs/outputs,
+notable errors and non-obvious invariants. Put architecture rationale,
+alternatives, incident/review history and decisions in `design.md`/`decisions.md`;
+put operator detail in markdown runbooks. Preserve useful existing comments,
+but do not copy task narratives into code or replace deliverables with TODOs.
+
+Verification docs name the exact subject and whether evidence is measured,
+deduced or inherited. Cite `test-plan.md`/`test-evidence.md` rather than
+duplicating tier results. A review PASS with an open required runtime gate
+must not be documented as a successful deploy or completed smoke run.
 
 ## Writing Rules
 

@@ -95,8 +95,9 @@ and dependency, then complete requirements for the first valuable slice.
 Examples include separating a backend API from a deployment platform, an
 ingestion pipeline from analytics, or an operator console from its service.
 
-The resulting slice should be coherent enough for one spec and one whole-run
-review budget.
+The resulting slice should be coherent enough for one spec with independently
+reviewable task groups and a final integration scope; each has its own
+non-resetting three-cycle budget.
 
 Classify every statement as:
 

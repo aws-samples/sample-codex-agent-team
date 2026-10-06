@@ -12,7 +12,9 @@ Mitigations:
 
 - Keep tasks file-disjoint within a wave.
 - Require agents to report before editing outside their assigned scope.
-- Run independent `review-agent` passes before accepting a wave.
+- Use independent `review-lite-agent` for mechanical/docs-only or narrow low-risk verification; use `review-agent` for security, data, delivery, resource-changing IaC and new logic.
+- Require final integration review after required groups PASS. Its separate non-resetting budget cannot bypass an exhausted task group.
+- A PASS does not close required unexecuted runtime gates; preserve those gaps and validate them before claiming runtime success.
 - Give each independently reviewable task group a durable group identifier and limit it to three review synthesizer spawns. Replacements and interrupted retries consume that group's budget; cycle 3 is terminal for the group.
 - Inspect `git diff --name-only` before committing or shipping changes.
 

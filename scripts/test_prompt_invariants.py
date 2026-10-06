@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression tests for the public GPT-5.6 Codex agent-team guidance."""
+"""Regression tests for the public six-role Codex agent-team guidance."""
 
 from __future__ import annotations
 
@@ -14,11 +14,12 @@ CODEX = ROOT / ".codex"
 PLUGIN = ROOT / "plugins" / "codex-agent-team"
 
 AGENTS = {
-    "fullstack-agent": ("openai.gpt-5.6-sol", "high", 1600),
-    "review-agent": ("openai.gpt-5.6-sol", "xhigh", 1000),
-    "coding-agent": ("openai.gpt-5.6-terra", "high", 700),
-    "sa-agent": ("openai.gpt-5.6-sol", "medium", 700),
-    "devops-agent": ("openai.gpt-5.6-terra", "xhigh", 1000),
+    "fullstack-agent": ("openai.gpt-6-astra", "medium", 1600),
+    "review-agent": ("openai.gpt-6-astra", "high", 1000),
+    "review-lite-agent": ("openai.gpt-6.1-sol", "medium", 300),
+    "coding-agent": ("openai.gpt-6.1-sol", "high", 700),
+    "sa-agent": ("openai.gpt-6.1-sol", "medium", 700),
+    "devops-agent": ("openai.gpt-6.1-sol", "high", 1000),
 }
 
 
@@ -60,9 +61,8 @@ class PublicPromptInvariantTests(unittest.TestCase):
         )
 
     def test_public_model_and_effort_matrix(self) -> None:
-        self.assertFalse(
-            (CODEX / "agents" / "test-suite-runner.toml").exists(),
-            "The public repository intentionally excludes test-suite-runner",
+        self.assertEqual(
+            {p.stem for p in (CODEX / "agents").glob("*.toml")}, set(AGENTS)
         )
         for name, (model, effort, _) in AGENTS.items():
             with self.subTest(agent=name):
@@ -72,11 +72,13 @@ class PublicPromptInvariantTests(unittest.TestCase):
                 self.assertEqual(data["model_reasoning_effort"], effort)
 
         config = tomllib.loads(read(CODEX / "config.toml"))
-        self.assertEqual(config["model"], "openai.gpt-5.6-sol")
-        self.assertEqual(config["model_reasoning_effort"], "xhigh")
+        self.assertEqual(config["model"], "openai.gpt-6.1-sol")
+        self.assertEqual(config["model_reasoning_effort"], "medium")
         self.assertEqual(config["agents"]["max_threads"], 14)
         self.assertEqual(config["agents"]["max_depth"], 2)
         self.assertNotIn("model_provider", config)
+        self.assertNotIn("model_providers", config)
+        self.assertNotIn("projects", config)
 
     def test_global_guidance(self) -> None:
         self.assert_contract(
@@ -187,6 +189,15 @@ class PublicPromptInvariantTests(unittest.TestCase):
                 ("rollout",),
                 ("rollback",),
                 ("residual risk",),
+            ),
+            "review-lite-agent": (
+                (".codex/agents/review-agent.toml",),
+                ("only when no project definition exists",),
+                ("missing or unreadable",),
+                ("mechanical fast path",),
+                ("standard-coverage gap",),
+                ("no additional analyst",),
+                ("same scope budget",),
             ),
         }
         for name, groups in requirements.items():
@@ -379,18 +390,76 @@ class PublicPromptInvariantTests(unittest.TestCase):
         path = ROOT / "README.md"
         text = read(path).lower()
         for term in (
-            "openai.gpt-5.6-sol",
-            "openai.gpt-5.6-terra",
+            "openai.gpt-6.1-sol",
+            "openai.gpt-6-astra",
+            "review-lite-agent",
             "three-cycle",
             "scripts/test_prompt_invariants.py",
             "restart",
         ):
             self.assertIn(term, text)
-        self.assertRegex(
-            text,
-            r"intentionally (excludes|does not include).*test-suite-runner",
+
+    def test_documented_model_tables_match_definitions(self) -> None:
+        for relative in ("README.md", "docs/design.md"):
+            with self.subTest(document=relative):
+                rows = [
+                    [cell.strip().strip("`") for cell in line.split("|")[1:-1]]
+                    for line in read(ROOT / relative).splitlines()
+                    if line.startswith("| ")
+                ]
+                for name, (model, effort, _) in AGENTS.items():
+                    self.assertTrue(
+                        any(name in row and model in row and effort in row for row in rows),
+                        f"{relative} lacks the current {name} model/effort row",
+                    )
+
+    def test_review_and_testing_dependency_contracts(self) -> None:
+        standards = (
+            PLUGIN / "skills/team-spec-workflow/references/testing-standards.md"
         )
-        self.assertNotIn("concise gpt-5.6-oriented developer instructions", text)
+        self.assertTrue(standards.is_file())
+        for relative in (
+            "skills/team-review-cycle/SKILL.md",
+            "skills/team-spec-workflow/SKILL.md",
+        ):
+            text = read(PLUGIN / relative).lower()
+            for concept in ("review-e2e.md", "testing standards"):
+                self.assertIn(concept, text)
+        self.assertIn(
+            "review-lite-agent",
+            read(PLUGIN / "skills/team-review-cycle/SKILL.md"),
+        )
+        self.assertIn(
+            "team-review-cycle",
+            read(PLUGIN / "skills/team-spec-workflow/SKILL.md"),
+        )
+        text = read(standards).lower()
+        for concept in ("t1", "t2", "t3", "t4", "fixture", "denied", "identity"):
+            self.assertIn(concept, text)
+        for relative in ("review.md", "tasks.md"):
+            self.assertIn(
+                "review-e2e.md", read(ROOT / "docs/specs/templates" / relative)
+            )
+        self.assertIn(
+            "docs/specs/templates/",
+            read(PLUGIN / "skills/team-spec-workflow/SKILL.md"),
+        )
+
+    def test_published_configuration_is_portable(self) -> None:
+        paths = [
+            ROOT / "AGENTS.md",
+            CODEX / "config.toml",
+            CODEX / "hooks.json",
+            *(CODEX / "agents").glob("*.toml"),
+            *(CODEX / "rules").glob("*.rules"),
+            *(PLUGIN / "skills").rglob("*.md"),
+        ]
+        for path in paths:
+            with self.subTest(path=path.relative_to(ROOT)):
+                text = read(path)
+                self.assertNotIn("/Users/", text)
+                self.assertNotIn("/home/", text)
+        self.assertFalse((CODEX / "rules/default.rules").exists())
 
     def test_review_budget_is_per_task_group(self) -> None:
         paths = (

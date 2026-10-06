@@ -20,8 +20,9 @@ review/fix loop. Small direct edits do not need artificial ceremony.
 Use `.codex/specs/<kebab-slug>/`. Prefer:
 
 1. repository-local `.codex/specs/templates/`
-2. user-global `~/.codex/specs/templates/`
-3. the structures below
+2. this public sample's `docs/specs/templates/`, when present
+3. user-global `~/.codex/specs/templates/`
+4. the structures below
 
 Create only the artifacts the task needs:
 
@@ -35,7 +36,10 @@ Create only the artifacts the task needs:
   commands, and completion evidence
 - `decisions.md`: append-only decisions, blockers, deviations, accepted risks,
   and open gates
-- `review.md`: synthesizer-owned cycle history and verdicts
+- `review.md`: synthesizer-owned task-group cycle history and verdicts
+- `review-e2e.md`: integration-scope verdicts with an independent cycle counter
+- `test-plan.md`: applicable T1/T2/T3/T4 checks mapped to components and criteria
+- `test-evidence.md`: exact commands, subjects, outcomes and inherited evidence
 - `sa-review.md`: solution-architecture findings and handoffs
 - optional `prd/` or security evidence required by repository conventions
 
@@ -172,6 +176,14 @@ criteria. If a blocker forces degraded single-threaded work, open review, or
 missing live validation, obtain the required user approval and preserve the
 lost assurance.
 
+## Testing Contract
+
+Read [Testing Standards](references/testing-standards.md) before writing test
+tasks or assessing verification. It owns tiers, seam/denial checks, fixture
+limits, clean-checkout evidence, UI/browser checks and evidence reuse. The lead
+maps criteria in `test-plan.md`; coding owns T1/T2, DevOps owns infra T2/T3 and CI,
+and the lead dispatches T4. Apply relevant tiers, not automatic cloud work.
+
 ## Security And Verification
 
 Task acceptance must cover applicable controls:
@@ -221,7 +233,7 @@ After implementation evidence is consolidated:
 4. Use `team-review-cycle` with exactly one synthesizer and optional
    file-disjoint analysts.
 5. Wait for requested analyst evidence and the synthesizer verdict.
-6. On group cycle 1 or 2 FAIL, convert unresolved Critical/Warning findings
+6. On group cycle 1 or 2 FAIL, convert unresolved blocking findings
    into one scoped, file-disjoint fix wave for that group.
 7. Re-run affected and regression verification, then consume the group's next
    review cycle.
@@ -234,6 +246,17 @@ reset for a new implementation wave, fix wave, reviewer, review file, retry,
 interruption, or resumed session. A cycle is consumed when that group's
 synthesizer is spawned. Other independent groups may continue, but a required
 blocked group prevents objective completion.
+
+## Integrated Review
+
+After all required groups PASS, evaluate integration seams, shared files,
+post-PASS changes, T4 results, final-tree CI parity and open required live gates.
+Use one synthesizer and `review-e2e.md`; cite still-valid group/T3 evidence rather
+than re-measuring it. No shared interfaces means a short pass, not a second full
+review. The end-to-end scope has its own non-resetting three-cycle budget.
+It cannot bypass a blocked group, fund another group review or re-rate its
+already reviewed properties. E2E cycle-1/2 FAIL permits one scoped fix wave;
+cycle 3 non-PASS blocks the deliverable. Record scope/cycle before dispatch.
 
 ## Documentation
 
@@ -249,8 +272,8 @@ Complete only when:
 - requirements and interfaces are satisfied
 - all required task status entries are `[x]`
 - exact verification and CI evidence is recorded
-- every required task group has one independent synthesizer PASS within that
-  group's three-cycle budget
+- every required task group and the final integrated scope have an independent
+  synthesizer PASS within their separate three-cycle budgets
 - required live-validation gates are closed
 - blockers, decisions, deviations, and accepted risks are durable
 - affected documentation is accurate

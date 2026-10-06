@@ -46,7 +46,6 @@ content through arguments or files:
 ```bash
 git --no-pager log -10 --oneline
 GIT_PAGER=cat git show HEAD
-git commit -m "feat(auth): add login endpoint"
 git commit -F /tmp/commit-message.txt
 git merge --no-edit feature-branch
 git rebase --continue
@@ -55,6 +54,12 @@ git rebase --continue
 For commands that may open an editor, set an appropriate non-interactive
 editor only when the operation is understood. Do not automate an interactive
 rebase blindly.
+
+For commit messages, PR bodies, issues and other prose, write literal text to a
+file (quoted heredoc or structured file write), then use `git commit -F` or
+`--body-file`. Backticks and `$()` inside double-quoted shell prose execute.
+Inspect stored commit/body content afterward; do not rewrite published history
+to repair it without approval.
 
 ## Branches
 

@@ -10,26 +10,33 @@ Jump to [Quick Start](#quick-start).
 
 ![Architecture Diagram](docs/architecture-diagram.png)
 
-The sample is built around a main-thread coordinator and five optional role agents:
+The sample is built around a main-thread coordinator and six optional role agents.
+These published roles mirror their maintained definitions as of October 6, 2026:
 
 | Agent | Role | Model | Reasoning Effort | Primary Use |
 | --- | --- | --- | --- | --- |
-| `fullstack-agent` | Lead coordinator | `openai.gpt-5.6-sol` | high | Specs, work splitting, delegation, spawn-plan generation, and review consolidation |
-| `coding-agent` | Implementation engineer | `openai.gpt-5.6-terra` | high | Scoped production code, tests, refactors, and fixes |
-| `devops-agent` | Infrastructure and delivery specialist | `openai.gpt-5.6-terra` | xhigh | CI/CD, containers, IaC, environment wiring, and runbooks |
-| `review-agent` | Independent reviewer | `openai.gpt-5.6-sol` | xhigh | PASS/FAIL review for bugs, regressions, security, and missing verification |
-| `sa-agent` | AWS Solutions Architect teammate | `openai.gpt-5.6-sol` | medium | Architecture, reliability, cost, security, and operational design |
+| `fullstack-agent` | Lead coordinator | `openai.gpt-6-astra` | medium | Specs, delegation, spawn plans, and review consolidation |
+| `coding-agent` | Implementation engineer | `openai.gpt-6.1-sol` | high | Scoped production code, tests, refactors, and fixes |
+| `devops-agent` | Infrastructure and delivery specialist | `openai.gpt-6.1-sol` | high | CI/CD, containers, IaC, environment wiring, and runbooks |
+| `review-agent` | Independent standard reviewer | `openai.gpt-6-astra` | high | Security, data, resource-changing IaC, delivery, and new logic review |
+| `review-lite-agent` | Independent lightweight reviewer | `openai.gpt-6.1-sol` | medium | Mechanical, docs-only, and narrow low-risk fix verification |
+| `sa-agent` | AWS Solutions Architect teammate | `openai.gpt-6.1-sol` | medium | Architecture, reliability, cost, security, and operational design |
 
-These explicit IDs preserve the approved setup. The public repo intentionally
-does not copy the private `model_provider`, credentials, region, profile, or
-project-trust configuration; adopters must configure a provider that exposes
-these model IDs. `.codex/config.toml` also defaults the main thread to
-`openai.gpt-5.6-sol` at `xhigh`.
+`.codex/config.toml` defaults the main thread to `openai.gpt-6.1-sol` at
+`medium`, with 14 threads and depth 2. These are the maintained team's exact
+model IDs and effort settings. This public repo omits private provider/backend
+configuration, credentials, region, profile, project trust,
+and account-specific settings. Configure a provider exposing these IDs before
+running agents; catalog-valid IDs do not guarantee account permission to invoke.
 
-The public repository intentionally excludes `test-suite-runner`; use each
-project's native test commands or add a local report-only role when that
-specialization is needed. This keeps the published team focused on planning,
-implementation, delivery, architecture, and independent review.
+The sync includes current agent prompts, global guidance, the five team workflow
+skills, their Testing Standards reference, referenced standalone skills and
+spec templates. Public packaging retains repo-relative hook wiring, the
+marketplace, public plugin metadata and the additional pip-install approval
+rule. Personal default approval rules, installed caches, session state, logs,
+auth files and past task/review artifacts are excluded.
+The plugin version is `0.1.1+codex.20261005`; restart the Codex thread after
+installing the refreshed public bundle.
 
 The reusable workflow lives in the `codex-agent-team` plugin under `plugins/codex-agent-team`. The custom agents live in `.codex/agents` because Codex custom agents are project or user configuration files rather than ordinary plugin contents. The sample also includes AWS security review guidance, concurrent external-fetch guidance, git workflow guidance, AWS Core/AWS Data Analytics/Superpowers plugin routing, and project-scoped MCP entries for AWS IaC help, Context7, and DeepWiki.
 
@@ -53,14 +60,15 @@ The installed team can run multiple instances of the same role when the work is 
 | --- | ---: | --- | --- |
 | `coding-agent` | 6 | `coding-1` through `coding-6` | Product code, tests, refactors, and fixes split by file or module ownership |
 | `devops-agent` | 2 | `devops-1`, `devops-2` | Independent CI/CD, infra, environment, container, or runbook scopes |
-| `review-agent` | 4 | `review-1` through `review-4`, or scope names like `review-api` | Parallel review of separate modules, layers, or changed file sets |
+| `review-agent` / `review-lite-agent` | 4 combined | `review-1` through `review-4`, or scope names like `review-api` | Standard review may use analysts; each lite scope has one synthesizer alone |
 | `sa-agent` | 1 | `sa-1` or a scope name | Architecture, reliability, cost, operations, and AWS design advice |
 
 These are ceilings, not quotas. Use fewer agents when there are fewer independent scopes, and serialize any work that must touch the same files. Codex does not provide Claude-style shared task tools in this workflow, so the coordinator assigns each spawned instance an explicit name, file scope, expected output, and verification command.
 
-The earlier disposable smoke project has been removed. The current GPT-5.6
-matrix, per-task-group review budget, and hook locking must be validated in the
-adopter's own sandbox before production use.
+The earlier disposable smoke project has been removed. Validate model access,
+pool behavior and trusted hook execution in your own sandbox before production
+use. Local checks establish configuration and prompt consistency; they do not
+prove provider inference, future model compliance or cloud behavior.
 
 ## How The Workflow Runs
 
@@ -72,8 +80,15 @@ For non-trivial work, the flow is:
 4. Spawn role agents only for slices that can proceed independently.
 5. Give each spawned agent an explicit prompt with its role, spec path, file scope, expected output, and verification command.
 6. Wait for all requested agents, then consolidate their results in the main thread or `fullstack-agent`.
-7. Run a dedicated `review-agent` pass and consume the named task group's next cycle when its synthesizer is spawned.
+7. Select `review-lite-agent` for mechanical/docs-only or narrow low-risk fixes; use `review-agent` for standard-risk changes. A synthesizer spawn consumes the named task group's next cycle.
 8. A group FAIL in cycle 1 or 2 may create one scoped fix wave. Group cycle 3 is terminal; preserve evidence and report that group BLOCKED rather than spawning its cycle 4.
+9. After all required groups PASS, review integrated seams and final gates in `review-e2e.md` under its separate non-resetting three-cycle budget. This cannot bypass an exhausted group.
+
+The synthesizer alone issues the verdict. Critical/Severe/High findings or failing
+executed tests produce FAIL; lower-severity findings and open required runtime
+gates remain explicit. PASS does not close an unexecuted acceptance gate. Analyst
+evidence uses unique append-only scratch filings outside the spec tree; the
+synthesizer reads and reconciles the original findings before writing.
 
 Specs created during real work are ignored by `.gitignore`; they are runtime project artifacts, not part of this reusable sample.
 
@@ -85,7 +100,8 @@ Specs created during real work are ignored by `.gitignore`; they are runtime pro
 | Planning a substantial feature | `fullstack-agent` with `team-spec-workflow` | Use when task splitting, artifacts, or review loops matter. |
 | Implementing scoped app behavior | `coding-agent` | Give exact files, acceptance criteria, and verification commands. |
 | Updating CI/CD, IaC, deployment config, or runbooks | `devops-agent` | Prefer plan, synth, diff, lint, dry-run, or non-mutating validation. |
-| Reviewing a change | `review-agent` | Must lead with findings and return PASS or FAIL. |
+| Reviewing a standard-risk change | `review-agent` | Sole synthesizer returns evidence-backed PASS or FAIL. |
+| Reviewing mechanical/docs-only or narrow low-risk fixes | `review-lite-agent` | Inherits the current reviewer contract; escalates higher-risk hunks without resetting the budget. |
 | Evaluating architecture, reliability, cost, or operations | `sa-agent` | Useful before large build waves or production-impacting design choices. |
 | Reviewing AWS resource security | `aws-security-guidelines` | Use for AWS IaC, deployment handoffs, data security controls, and production readiness. |
 | Implementing many independent external calls | `concurrent-cached-fetch` | Adds bounded concurrency and content-keyed disk caching guidance. |
@@ -184,7 +200,13 @@ Use fullstack-agent as the coordinator. Split the work in .codex/specs/deploymen
 Run a focused review:
 
 ```text
-Use review-agent to review the changes against .codex/specs/deployment-health/. If the changed files are separable, split review across up to 4 review-agent instances. Return Critical, Warning, Suggestion, Tests, and Verdict.
+Use review-agent to review the changes against .codex/specs/deployment-health/. If the changed files are separable, split review across up to 4 review-agent instances. Return findings by severity, exact verification evidence, open live gates, and one authoritative verdict for the named scope.
+```
+
+Run a lightweight review:
+
+```text
+Use review-lite-agent to review this docs-only diff against .codex/specs/deployment-health/. Prove the diff shape, cite matching verified evidence, and report any escalation or remaining coverage gap.
 ```
 
 Request architecture advice:
@@ -225,7 +247,7 @@ Scope the audit to one area:
 |-- docs/design.md                       # Architecture and design notes for this sample
 |-- docs/specs/templates/                # Starting templates for .codex/specs work
 |-- scripts/install_personal_plugin.py   # Optional personal-marketplace installer
-|-- scripts/test_prompt_invariants.py    # Five-agent prompt and matrix regressions
+|-- scripts/test_prompt_invariants.py    # Six-agent prompt, portability and matrix regressions
 `-- SECURITY.md                          # Threat model and user responsibilities
 ```
 
@@ -235,7 +257,7 @@ Scope the audit to one area:
 
 Agents are `.toml` files in `.codex/agents`. Each file defines a `name`,
 `description`, explicit `model`, `model_reasoning_effort`, optional nickname
-candidates, and detailed GPT-5.6-oriented developer instructions. The
+candidates, and detailed role-specific developer instructions. The
 descriptions tell Codex when a role is appropriate; the full prompts preserve
 role ownership, approval boundaries, learned failure modes, required evidence,
 output contracts, and stop conditions.
@@ -255,6 +277,7 @@ The prompts intentionally constrain agents to their assigned scope:
 - `review-agent` may run as one synthesizer plus up to three analysts; analysts
   return evidence-backed slice findings, while only the synthesizer owns
   `review.md` and the PASS/FAIL verdict.
+- `review-lite-agent` first reads the project's `.codex/agents/review-agent.toml`, using the user-home definition only when no project definition exists. A missing or unreadable selected definition stops the review. It keeps the same authority and cycle budget, reuses exact-subject evidence, and runs no analyst or mutation campaign.
 - `sa-agent` covers all six Well-Architected pillars and produces concrete
   current-source, ownership, rollout, rollback, cost, and residual-risk
   handoffs rather than generic advice.
@@ -285,7 +308,7 @@ Skills are reusable instructions that the main thread or agents load on demand.
 | `aws-security-guidelines` | Review AWS services for encryption, TLS, logging, tagging, IAM, and production data controls. |
 | `concurrent-cached-fetch` | Add bounded concurrency and disk caching for independent external fan-out calls. |
 | `git-workflow` | Use non-interactive git commands, Conventional Commits, branch naming, pre-push checks, and conflict handling. |
-| `optimize-my-codex` | Audit active Codex configuration, preserve provider choices, and automatically apply an approved GPT-5.6 migration. |
+| `optimize-my-codex` | Audit active Codex configuration, preserve provider choices, and apply an explicitly approved configuration migration. |
 
 The AWS security guidance strengthens AWS-facing planning and review by making data controls explicit: KMS encryption, TLS enforcement, S3 Block Public Access, access logging, data-classification tags, least-privilege IAM, production-readiness checks, and `.codex/specs/<slug>/` security evidence for durable review notes.
 
@@ -331,7 +354,10 @@ The command presents findings and one exact migration set first, then waits for 
 
 ### Specs
 
-Runtime specs live under `.codex/specs/<slug>/`. The sample includes templates in `docs/specs/templates/`.
+Runtime specs live under `.codex/specs/<slug>/`. The sample includes templates in
+`docs/specs/templates/`. The public spec skill checks project-local
+`.codex/specs/templates/` first, then the published templates, before user-home
+templates or its inline structures.
 
 Common artifacts:
 
@@ -344,7 +370,21 @@ Common artifacts:
 | `review.md` | Synthesizer-owned review history with a separate counter and authoritative PASS/FAIL verdict for each task group. |
 | `sa-review.md` | Architecture and Well-Architected style findings. |
 | `decisions.md` | Durable decision log. |
+| `test-plan.md` | Applicable T1–T4 tiers, contracts, fixtures, identities and ownership. |
+| `test-evidence.md` | Exact commands, subjects, environments, results and measured/deduced/inherited evidence. |
+| `review-e2e.md` | Final integrated review after required group PASS, with its own three-cycle counter. |
 | `prd.md` | Product requirements and rollout notes when product framing is needed. |
+
+### Testing And Evidence
+
+The [Testing Standards reference](plugins/codex-agent-team/skills/team-spec-workflow/references/testing-standards.md)
+plans applicable T1 unit, T2 integration, T3 deployed service and T4 end-to-end
+checks. Trace producer/consumer contracts and denied calls, bound fixtures and
+validate an unmutated copy before perturbations, and use the application's
+identity for deployed evidence. UI claims require browser inspection where
+applicable. Reuse proven evidence only when subject, command and environment
+match; re-run changed, missing or concretely doubted checks. Static validation
+cannot substitute for required live behavior.
 
 ### Hooks
 
@@ -476,11 +516,12 @@ python3 -c "import pathlib, tomllib; files=[pathlib.Path('.codex/config.toml'), 
 ruby -e 'require "yaml"; ARGV.each { |f| YAML.load_file(f) }; puts "yaml ok"' plugins/codex-agent-team/skills/*/agents/openai.yaml
 ```
 
-The prompt invariant suite asserts the five-agent public model/effort matrix,
-confirms that `test-suite-runner` remains absent, and protects the lifecycle,
-review, role, skill, command, and README contracts restored for GPT-5.6. The
-hook regression covers malformed payloads, allowlist filtering, fail-open
-behavior, and race-safe rotation through the persistent sidecar lock.
+The prompt invariant suite checks all six model/effort pairs, the main-thread
+settings, README/design table parity, project-first lite inheritance,
+review/testing dependencies, public portability, and retained lifecycle and
+three-cycle contracts. The hook regression covers malformed payloads, allowlist
+filtering, fail-open behavior and race-safe rotation through the sidecar lock.
+No test command invokes a model or deploys cloud resources.
 
 For plugin manifest validation, use Codex's bundled `plugin-creator` validator if available:
 
