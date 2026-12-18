@@ -1,6 +1,6 @@
 {
   "name": "codex-agent-team",
-  "version": "0.1.1+codex.20261005",
+  "version": "0.1.3+codex.20261217.1",
   "description": "Hybrid Codex team workflow with lead/member agents, spec-driven skills, review-cycle guidance, and local prompt shortcuts.",
   "author": {
     "name": "Rubab Khan"

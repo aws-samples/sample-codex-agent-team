@@ -6,9 +6,15 @@ Tasks are organized into parallel waves. Tasks in one wave may run at the same t
 
 Spec ref: `spec.md#<section>` - <what this implements>.
 
-- [ ] [coding] <verb> <what> | `<file paths>` | <acceptance criteria>. Run: `<command>`
-- [ ] [devops] <verb> <what> | `<file paths>` | <acceptance criteria>. Run: `<command>`
-- [ ] [sa] <verb> <what> | `<file paths>` | <acceptance criteria>. Run: `<command>` or `[skip-verify]`
+- [ ] [coding] <task-id> (owner: coding-1) <verb> <what> | `<file paths>` | <acceptance criteria>. Run: `<command>`
+- [ ] [devops] <task-id> (owner: devops-1) <verb> <what> | `<file paths>` | <acceptance criteria>. Run: `<command>`
+- [ ] [sa] <task-id> (owner: sa-1) <verb> <what> | `<file paths>` | <acceptance criteria>. Run: `<command>` or `[skip-verify]`
+
+Before dispatch, give each task a stable ID and one named owner. The lead
+records scope rulings and deliberate reopens on that task. A worker re-reads
+the entry before acting on a late message. On completion, link the exact run
+and result in `test-evidence.md`. If the group pauses, update `RESUME-HERE.md`
+with the current group, workers, jobs, approvals and next action.
 
 ## Completion Notes
 

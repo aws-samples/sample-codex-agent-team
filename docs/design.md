@@ -34,12 +34,12 @@ User request
 
 | Agent | Model | Reasoning Effort | Primary Responsibility |
 | --- | --- | --- | --- |
-| `fullstack-agent` | `openai.gpt-6-astra` | `medium` | Spawned lead for specs, delegation and consolidation |
-| `coding-agent` | `openai.gpt-6.1-sol` | `high` | Scoped production code, tests and fixes |
-| `devops-agent` | `openai.gpt-6.1-sol` | `high` | CI/CD, containers, infrastructure and runbooks |
-| `review-agent` | `openai.gpt-6-astra` | `high` | Independent standard-risk PASS/FAIL review |
-| `review-lite-agent` | `openai.gpt-6.1-sol` | `medium` | Mechanical/docs-only and narrow low-risk fix review |
-| `sa-agent` | `openai.gpt-6.1-sol` | `medium` | Architecture, reliability, cost and security guidance |
+| `fullstack-agent` | `openai.gpt-6.2-sol` | `high` | Spawned lead for specs, delegation and consolidation |
+| `coding-agent` | `openai.gpt-6.1-terra` | `high` | Scoped production code, tests and fixes |
+| `devops-agent` | `openai.gpt-6.1-terra` | `xhigh` | CI/CD, containers, infrastructure and runbooks |
+| `review-agent` | `openai.gpt-6.2-sol` | `xhigh` | Independent standard-risk PASS/FAIL review |
+| `review-lite-agent` | `openai.gpt-6.2-sol` | `medium` | Mechanical/docs-only and narrow low-risk fix review |
+| `sa-agent` | `openai.gpt-6.2-sol` | `medium` | Architecture, reliability, cost and security guidance |
 
 ## Parallel Pool Model
 
@@ -84,12 +84,12 @@ app identity, UI evidence and exact-subject evidence reuse.
 
 ## Public Source Mapping
 
-The six published agents mirror their maintained definitions; global guidance
-mirrors the maintained user team. The
-maintained plugin supplies five team skills and three commands; this public
+The six published agents share workflow guidance with the personal team and retain
+the model defaults listed above. The personal plugin supplies five team skills
+and three commands. This public
 bundle also packages referenced personal AWS-security, git-workflow,
 optimize-my-codex and concurrent-cached-fetch skills. Spec templates publish
-under docs/specs/templates. Version: 0.1.1+codex.20261005.
+under docs/specs/templates. The plugin version is `0.1.3+codex.20261217.1`.
 
 Private provider settings, account access, personal default.rules, generated
 cache and task/session state are excluded. Public license/keywords/prompts,

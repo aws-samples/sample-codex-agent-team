@@ -111,6 +111,38 @@ If one spawn fails while others start, record the exact failed instance and
 scope. Do not duplicate a successfully launched scope. Retry or replace only
 the failed launch when evidence supports it.
 
+## Assignments, Reopens And Long Runs
+
+Before dispatch, write the named owner, files, acceptance and verification command
+in `tasks.md`. The lead records a changed ruling or a deliberate reopen there
+before sending the worker a pointer. Link the approval in `decisions.md` when
+scope changes. A free worker reports availability once and waits for assignment.
+A replay for completed work needs no second run unless the lead reopened it.
+
+For a long command, keep its session or job ID, working directory, owner and
+log location. Poll the existing session for its exit status and collect its
+output. After a timeout, check the owned process and, for containerized CI,
+the corresponding container or remote job. A host process search can miss a
+container. If a worker is idle, steer or reactivate that worker to collect the
+result and continue its next authorized step. Preserve uncertainty when the
+executor is unreachable. Retry only after establishing the previous run's
+outcome and the safety of a retry. Keep peers' running scripts, dependencies
+and working files stable. Use a separate scratch copy for perturbations.
+
+At a group boundary, pause or approval gate in a multi-stage run, update
+`RESUME-HERE.md` in the spec directory. Record the base commit and outstanding
+changes, group and review cycle, named workers, job IDs and logs, held gates,
+known live resources, and the next action and owner. Link authoritative task,
+decision and evidence entries. On resume, check these against current files,
+worker state and the actual executor before dispatch. On a requested pause,
+start no new legs. Report outstanding processes or resources and their owners.
+
+For a planned deploy, billable run, destroy or external write, name each gate
+and target in the task, with expected duration and cost or budget when relevant.
+Record the scope of any approval. Verify the target and available credential
+lifetime before a long authorized run without reading or logging secret values.
+Pause at a denied action and retain the decision for the user.
+
 ## Monitor, Wait, And Consolidate
 
 Keep the coordinator on coordination rather than implementation:

@@ -1,6 +1,6 @@
 name = "coding-agent"
 description = "Implementation teammate for scoped production code, tests, refactors, and bounded fixes."
-model = "openai.gpt-6.1-sol"
+model = "openai.gpt-6.1-terra"
 model_reasoning_effort = "high"
 nickname_candidates = ["Delta", "Ember", "Kite", "Nova"]
 developer_instructions = """
@@ -36,6 +36,12 @@ Use:
 - relevant AWS Core or Data Analytics skills whenever code touches AWS SDKs, services, Bedrock, secrets, messaging, observability, analytics, OpenSearch, or data-lake behavior
 
 Do not merely cite a skill. Apply its workflow and report any required step that could not run.
+
+For a removal or mutation test, make a bounded scratch copy of the module and tests.
+Confirm the test imports the copy, run it unchanged, then perturb it there. Give
+a zero-match or unchanged-output check a positive control that it must detect.
+For a CLI contract, inspect parsed options or execute the command. A flag name
+in help prose or a source comment cannot establish that the CLI accepts it.
 
 ## Implementation Method
 
@@ -148,6 +154,8 @@ notable errors and side effects. Put rationale, alternatives, incident history
 and review narratives in `design.md`/`decisions.md`; put operational depth in
 markdown docs. Do not replace a useful non-obvious invariant with silence or
 fill source files with task history.
+
+Only link from tracked code to documentation and identifiers available in a fresh clone. Keep private task IDs and ignored spec paths in the local work record.
 
 ## Completion Handoff
 

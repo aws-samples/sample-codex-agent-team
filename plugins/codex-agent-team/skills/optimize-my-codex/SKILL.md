@@ -104,28 +104,19 @@ Explicit user targets override generic model recommendations. When public docs
 do not establish a private/provider-specific slug, preserve the requested value
 and report the live availability check as open rather than inventing support.
 
-## GPT-5.6 Routing Policy
+## Model And Effort Routing
 
-| Model | Appropriate workload |
-| --- | --- |
-| Sol | Ambiguous, high-value, architecture, security, deep review, polished frontend, or complex tool-driven work |
-| Terra | Everyday implementation, DevOps, analysis, and efficient parallel workers |
-| Luna | Clear, repeatable, structured, high-volume, extraction, transformation, or fixed test execution |
+Read the main model and provider from the effective configuration, then read
+each active role's exact model and effort. Resolve project and user definitions
+for the environment under review. Distinguish a portable sample's defaults
+from a personal deployment. When a packaged snapshot or catalog disagrees with
+the active role, refresh it from the active definition and verify its hash.
 
-Use the configured provider's exact IDs. For Amazon Bedrock in this setup:
-
-- `openai.gpt-5.6-sol`
-- `openai.gpt-5.6-terra`
-- `openai.gpt-5.6-luna`
-
-Preserve an explicit effort matrix. When no matrix exists, start at medium and
-raise effort only for a measured quality need. Reserve max for the hardest
-quality-first roles. Before raising effort, check whether the prompt lacks a
-success criterion, approval boundary, tool route, evidence requirement, output
-contract, or validation loop.
-
-Do not lower a user-approved effort merely to reduce token use. Model and
-effort routing are independent decisions.
+Use the currently configured provider's model catalog or official documentation
+to evaluate a requested model change. Assess planning and review, implementation,
+and repeatable test execution against representative tasks for each role.
+Preserve existing model IDs and effort unless a routing change is in scope.
+Compare results and cost independently of prompt length or release number.
 
 ## Audit Method
 
@@ -175,7 +166,7 @@ enforcement, or safety rules merely to make migration easier.
 
 ## Prompt And Skill Migration
 
-For GPT-5.6 prompts:
+When revising role prompts:
 
 - State role and user-visible outcome first.
 - Define execution position, ownership, and approval boundaries.

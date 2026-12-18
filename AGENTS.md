@@ -72,6 +72,15 @@
   EKS access, stateful resources, classified storage, logging/retention, or
   Terraform/CloudFormation state backends.
 
+- Before acting on a late assignment, read the task's current owner, status
+  and latest ruling. An idle worker reports availability once. Only the lead
+  assigns queued work or deliberately reopens a completed task.
+- In a shared checkout, run mutation tests in an isolated scratch copy and
+  verify which copy the runner loads. Preserve running scripts and shared
+  dependency directories. Give installers their own writable dependencies.
+  When a commit is authorized, stage or commit only owned changes, capture
+  the commit ID from that operation and verify its paths and diff.
+
 ## Liveness, Recovery, And Closure
 
 - Silence is not failure. A quiet agent may be running a long build, test,

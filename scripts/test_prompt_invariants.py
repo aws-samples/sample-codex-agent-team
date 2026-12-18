@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import tomllib
 import unittest
@@ -14,12 +15,12 @@ CODEX = ROOT / ".codex"
 PLUGIN = ROOT / "plugins" / "codex-agent-team"
 
 AGENTS = {
-    "fullstack-agent": ("openai.gpt-6-astra", "medium", 1600),
-    "review-agent": ("openai.gpt-6-astra", "high", 1000),
-    "review-lite-agent": ("openai.gpt-6.1-sol", "medium", 300),
-    "coding-agent": ("openai.gpt-6.1-sol", "high", 700),
-    "sa-agent": ("openai.gpt-6.1-sol", "medium", 700),
-    "devops-agent": ("openai.gpt-6.1-sol", "high", 1000),
+    "fullstack-agent": ("openai.gpt-6.2-sol", "high", 1600),
+    "review-agent": ("openai.gpt-6.2-sol", "xhigh", 1000),
+    "review-lite-agent": ("openai.gpt-6.2-sol", "medium", 300),
+    "coding-agent": ("openai.gpt-6.1-terra", "high", 700),
+    "sa-agent": ("openai.gpt-6.2-sol", "medium", 700),
+    "devops-agent": ("openai.gpt-6.1-terra", "xhigh", 1000),
 }
 
 
@@ -391,13 +392,57 @@ class PublicPromptInvariantTests(unittest.TestCase):
         text = read(path).lower()
         for term in (
             "openai.gpt-6.1-sol",
-            "openai.gpt-6-astra",
+            "openai.gpt-6.2-sol",
+            "openai.gpt-6.1-terra",
             "review-lite-agent",
             "three-cycle",
             "scripts/test_prompt_invariants.py",
             "restart",
         ):
             self.assertIn(term, text)
+
+    def test_dispatch_template_assigns_each_example_to_its_role(self) -> None:
+        template = read(ROOT / "docs/specs/templates/tasks.md")
+        rows = [line for line in template.splitlines() if line.startswith("- [ ] ")]
+        roles = []
+        for row in rows:
+            match = re.fullmatch(
+                r"- \[ \] \[(coding|devops|sa)\] <task-id> \(owner: (\w+)-[1-9]\d*\) "
+                r".+ \| `<file paths>` \| <acceptance criteria>\. Run: .+",
+                row,
+            )
+            self.assertIsNotNone(match, row)
+            self.assertEqual(match[1], match[2], row)
+            roles.append(match[1])
+        self.assertCountEqual(roles, ["coding", "devops", "sa"])
+
+    def test_inline_dispatch_examples_have_distinct_ids_and_named_owners(self) -> None:
+        skill = read(PLUGIN / "skills/team-spec-workflow/SKILL.md")
+        examples = [
+            line for line in skill.splitlines() if line.startswith("- [ ] [")
+        ]
+        roles = []
+        task_ids = set()
+        for row in examples:
+            match = re.match(
+                r"- \[ \] \[(\w+)\] ([\w-]+) \(owner: (\w+)-[1-9]\d*\) ", row
+            )
+            self.assertIsNotNone(match, row)
+            role, task_id, owner_role = match.groups()
+            self.assertEqual(role, owner_role, row)
+            self.assertNotIn(task_id, task_ids)
+            task_ids.add(task_id)
+            roles.append(role)
+        self.assertCountEqual(roles, ["coding", "devops"])
+
+    def test_documented_plugin_version_matches_manifest(self) -> None:
+        version = json.loads(read(PLUGIN / ".codex-plugin/plugin.json"))["version"]
+        for path in (ROOT / "README.md", ROOT / "docs/design.md"):
+            with self.subTest(document=path.name):
+                self.assertEqual(
+                    re.findall(r"The plugin version is `([^`]+)`", read(path)),
+                    [version],
+                )
 
     def test_documented_model_tables_match_definitions(self) -> None:
         for relative in ("README.md", "docs/design.md"):

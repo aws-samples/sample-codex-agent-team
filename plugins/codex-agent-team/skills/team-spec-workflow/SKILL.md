@@ -103,13 +103,13 @@ Use:
 ## Wave 1: <outcome>
 Spec refs: `spec.md#interfaces`, `requirements.md#FR-1`
 
-- [ ] [coding] Implement order validation | `src/orders/validate.ts`, `src/orders/validate.test.ts` | Match `OrderInput` and error contracts; cover empty and duplicate IDs. Run: `npm test -- orders/validate`
-- [ ] [devops] Add order table outputs | `infra/orders.tf`, `docs/config.md` | Export `orders_table_name`; KMS, PITR, tags, and docs match design. Run: `terraform -chdir=infra validate`
+- [ ] [coding] ORD-1 (owner: coding-1) Implement order validation | `src/orders/validate.ts`, `src/orders/validate.test.ts` | Match `OrderInput` and error contracts; cover empty and duplicate IDs. Run: `npm test -- orders/validate`
+- [ ] [devops] ORD-2 (owner: devops-1) Add order table outputs | `infra/orders.tf`, `docs/config.md` | Export `orders_table_name`; KMS, PITR, tags, and docs match design. Run: `terraform -chdir=infra validate`
 ```
 
 Every task must contain:
 
-- task status marker
+- stable task ID, task status marker, and one named owner before dispatch
 - role: `[coding]`, `[devops]`, or `[sa]`
 - action and user/system outcome
 - exact writable files and no-edit boundary

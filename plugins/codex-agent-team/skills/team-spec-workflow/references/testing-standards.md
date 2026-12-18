@@ -88,6 +88,21 @@ CI runs the project's pinned browser runner and committed tests, not an MCP
 debugging session. Resolve target URL from verified config/outputs, run headless,
 preserve exit status and retain screenshots/traces on failure.
 
+## Verification Of Changed Checks
+
+For a zero-match, unchanged-output or absence assertion, include a positive
+control with a known detectable case. For executable contracts, inspect parsed
+structure or invoke the entry point. Text in comments and help examples can
+survive removal of the behavior. Run removal probes only in a bounded scratch
+copy and establish that the runner reads that copy before changing it.
+
+When a CI runtime or image pin changes, run the affected job on the configured
+image and platform from a clean checkout. Record the job, image identity,
+platform and exit status. A matching pair of version strings proves pin
+consistency only. Run the repository-wide check once on the integrated group
+for shell scripts, CI or verification tooling. Reuse that evidence while the
+tested inputs and environment still match.
+
 ## Fixture Resource Limits
 
 A fixture copying a tree, building an image or materializing data must declare

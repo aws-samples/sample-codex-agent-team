@@ -11,23 +11,24 @@ Jump to [Quick Start](#quick-start).
 ![Architecture Diagram](docs/architecture-diagram.png)
 
 The sample is built around a main-thread coordinator and six optional role agents.
-These published roles mirror their maintained definitions as of October 6, 2026:
+The public sample ships with the following role defaults.
 
 | Agent | Role | Model | Reasoning Effort | Primary Use |
 | --- | --- | --- | --- | --- |
-| `fullstack-agent` | Lead coordinator | `openai.gpt-6-astra` | medium | Specs, delegation, spawn plans, and review consolidation |
-| `coding-agent` | Implementation engineer | `openai.gpt-6.1-sol` | high | Scoped production code, tests, refactors, and fixes |
-| `devops-agent` | Infrastructure and delivery specialist | `openai.gpt-6.1-sol` | high | CI/CD, containers, IaC, environment wiring, and runbooks |
-| `review-agent` | Independent standard reviewer | `openai.gpt-6-astra` | high | Security, data, resource-changing IaC, delivery, and new logic review |
-| `review-lite-agent` | Independent lightweight reviewer | `openai.gpt-6.1-sol` | medium | Mechanical, docs-only, and narrow low-risk fix verification |
-| `sa-agent` | AWS Solutions Architect teammate | `openai.gpt-6.1-sol` | medium | Architecture, reliability, cost, security, and operational design |
+| `fullstack-agent` | Lead coordinator | `openai.gpt-6.2-sol` | high | Specs, delegation, spawn plans, and review consolidation |
+| `coding-agent` | Implementation engineer | `openai.gpt-6.1-terra` | high | Scoped production code, tests, refactors, and fixes |
+| `devops-agent` | Infrastructure and delivery specialist | `openai.gpt-6.1-terra` | xhigh | CI/CD, containers, IaC, environment wiring, and runbooks |
+| `review-agent` | Independent standard reviewer | `openai.gpt-6.2-sol` | xhigh | Security, data, resource-changing IaC, delivery, and new logic review |
+| `review-lite-agent` | Independent lightweight reviewer | `openai.gpt-6.2-sol` | medium | Mechanical, docs-only, and narrow low-risk fix verification |
+| `sa-agent` | AWS Solutions Architect teammate | `openai.gpt-6.2-sol` | medium | Architecture, reliability, cost, security, and operational design |
 
 `.codex/config.toml` defaults the main thread to `openai.gpt-6.1-sol` at
-`medium`, with 14 threads and depth 2. These are the maintained team's exact
-model IDs and effort settings. This public repo omits private provider/backend
+`medium`, with 14 threads and depth 2. This public repo omits private provider/backend
 configuration, credentials, region, profile, project trust,
 and account-specific settings. Configure a provider exposing these IDs before
-running agents; catalog-valid IDs do not guarantee account permission to invoke.
+running agents. On Bedrock, a role may require an inference profile for its model.
+Choose a profile permitted for the intended processing geography and verify a
+role invocation through it. A successful main-thread call exercises only the main model.
 
 The sync includes current agent prompts, global guidance, the five team workflow
 skills, their Testing Standards reference, referenced standalone skills and
@@ -35,7 +36,7 @@ spec templates. Public packaging retains repo-relative hook wiring, the
 marketplace, public plugin metadata and the additional pip-install approval
 rule. Personal default approval rules, installed caches, session state, logs,
 auth files and past task/review artifacts are excluded.
-The plugin version is `0.1.1+codex.20261005`; restart the Codex thread after
+The plugin version is `0.1.3+codex.20261217.1`; restart the Codex thread after
 installing the refreshed public bundle.
 
 The reusable workflow lives in the `codex-agent-team` plugin under `plugins/codex-agent-team`. The custom agents live in `.codex/agents` because Codex custom agents are project or user configuration files rather than ordinary plugin contents. The sample also includes AWS security review guidance, concurrent external-fetch guidance, git workflow guidance, AWS Core/AWS Data Analytics/Superpowers plugin routing, and project-scoped MCP entries for AWS IaC help, Context7, and DeepWiki.
@@ -51,6 +52,8 @@ The workflow has three practical rules:
 3. Give each independently reviewable task group a durable group identifier and its own non-resetting three-cycle review budget.
 
 This sample does not provide a shared task database. Coordination happens through explicit prompts, repo-local spec files, and main-thread consolidation.
+
+The lead assigns each task by name in `tasks.md` and records deliberate reopens there. When work spans a pause or approval, `RESUME-HERE.md` records the group, active jobs, held gates and next owner. Check the actual executor before retrying a timed-out job. The lifecycle hooks record events. The lead verifies task completion against command results.
 
 ## Parallel Worker Pools
 

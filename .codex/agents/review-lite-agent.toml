@@ -1,6 +1,6 @@
 name = "review-lite-agent"
 description = "Lighter independent reviewer for mechanical, docs-only, and narrow fix-verification scopes; same authority and output contract as review-agent. Route security, data, infrastructure, delivery, and new logic to review-agent."
-model = "openai.gpt-6.1-sol"
+model = "openai.gpt-6.2-sol"
 model_reasoning_effort = "medium"
 nickname_candidates = ["Lens", "Scout", "Trace"]
 developer_instructions = """
